@@ -44,6 +44,28 @@ dialog{color:var(--fg);background:#15161b;border:1px solid #ffffff30;border-radi
 .focus-chip[aria-pressed=true]{background:#f9f5f0;border-color:#fff;color:#131319}.focus-chip:hover{border-color:#ffffff91}
 @media(max-width:850px){.mood-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.focus-panel{align-items:stretch;flex-direction:column}}
 @media(max-width:620px){.mood-grid{gap:8px}.mood-tile{min-height:130px;padding:13px}.mood-tile strong{font-size:.92rem}.mood-tile small{font-size:.67rem}.mood-symbol{font-size:4rem}.focus-panel{padding:14px}.focus-chip{font-size:.7rem;padding:9px 10px}}
+
+/* Theatrical discovery is editorial context, never an offer to stream the theater film. */
+.theater-discovery{margin:10px 0 44px;scroll-margin-top:85px}
+.theater-intro{max-width:780px}
+.theater-intro .section-sub{line-height:1.65}
+.theater-tabs{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}
+.theater-tab{border:1px solid #ffffff38;border-radius:999px;padding:11px 17px;background:#1c1d24;color:#f3f3f7;font-size:.85rem;font-weight:750}
+.theater-tab[aria-selected="true"]{background:#f5f2ed;color:#16171b;border-color:#f5f2ed}
+.theater-panel{border:1px solid #ffffff2a;border-radius:18px;padding:clamp(18px,3vw,30px);background:linear-gradient(125deg,#29242b,#131419 55%,#1b1b24)}
+.theater-eyebrow{font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;color:#f0c5a0;font-weight:850}
+.theater-panel h3{font-size:clamp(1.65rem,3vw,2.6rem);line-height:1.1;letter-spacing:-.05em;margin:10px 0}
+.theater-tagline{font-size:1.03rem;color:#e9e9ef;margin:0 0 9px}
+.theater-context{font-size:.81rem;color:#b9b9c4;line-height:1.6;margin:0 0 17px;max-width:800px}
+.theater-watch-heading{font-size:.85rem;color:#f0d2b3;font-weight:800;margin:17px 0 12px}
+.theater-matches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.theater-match{min-width:0;border:1px solid #ffffff1e;border-radius:12px;background:#111218;padding:14px}
+.theater-match .movie-card{height:100%;background:none;border:0;box-shadow:none}
+.theater-match .card-reason{line-height:1.5}
+.theater-disclaimer{font-size:.72rem;line-height:1.55;color:#aeb0bf;margin:17px 0 0}
+.theater-empty{padding:19px;border:1px dashed #ffffff44;border-radius:10px;color:#bfc1cb}
+@media(max-width:850px){.theater-matches{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.theater-matches{grid-template-columns:1fr}.theater-tab{padding:10px 12px;font-size:.78rem}.theater-panel{padding:16px}}
 </style>
 </head>
 <body>
@@ -78,6 +100,11 @@ dialog{color:var(--fg);background:#15161b;border:1px solid #ffffff30;border-radi
   <button type="button" class="mood-tile mind-tile" data-experience="Mind-Bending"><span class="mood-symbol" aria-hidden="true">◎</span><strong>Mind-bending</strong><small>Surprise my imagination</small></button>
   <button type="button" class="mood-tile fun-tile" data-experience="Laugh-Out-Loud"><span class="mood-symbol" aria-hidden="true">✳</span><strong>Laugh-out-loud</strong><small>Give me a genuinely fun time</small></button>
  </div>
+ </section>
+ <section id="in-theaters" class="theater-discovery" aria-labelledby="theaterHeading">
+  <div class="section-head"><div class="theater-intro"><h2 id="theaterHeading" class="section-title">Inspired by what's in theaters</h2><p class="section-sub">Excited about a new blockbuster? Discover something with a similar feeling from the Project Cinema library. The theater films are reference points, not available to stream here.</p></div></div>
+  <div id="theaterTabs" class="theater-tabs" role="tablist" aria-label="Choose a theatrical release"></div>
+  <div id="theaterPanel" class="theater-panel" role="tabpanel" aria-live="polite"><p class="loading">Finding familiar vibes and unexpected discoveries…</p></div>
  </section>
  <section class="row-section" id="for-you"><div class="section-head"><div><h2 class="section-title" id="personalTitle">Selected for you</h2><p class="section-sub" id="personalDesc">Picks based on your favorite genres and the films you explore</p></div><div class="row-controls"><button class="arrow" data-rail="personalRail" data-dir="-1" aria-label="Scroll recommendations left">‹</button><button class="arrow" data-rail="personalRail" data-dir="1" aria-label="Scroll recommendations right">›</button></div></div><div class="rail" id="personalRail"><div class="loading">Curating your movie night…</div></div></section>
  <section class="row-section" id="editors-row"><div class="section-head"><div><h2 class="section-title">Curated by Cinema+</h2><p class="section-sub">Remarkable films worth discovering</p></div><div class="row-controls"><button class="arrow" data-rail="editorsRail" data-dir="-1" aria-label="Scroll curated films left">‹</button><button class="arrow" data-rail="editorsRail" data-dir="1" aria-label="Scroll curated films right">›</button></div></div><div class="rail" id="editorsRail"></div></section>
@@ -202,8 +229,36 @@ function renderGenreRail(id,x){
  const picks=recommended(films.filter(m=>(m.experiences||[]).includes(x)));
  const rail=$(id);if(rail)paintRail(id,picks,m=>m.hook||x);
 }
+
+let theaterAnchors=[],selectedTheaterId='';
+function renderTheaterDiscovery(){
+ const section=$('in-theaters'),tabs=$('theaterTabs'),panel=$('theaterPanel');
+ if(!theaterAnchors.length){section.hidden=true;return}
+ section.hidden=false;tabs.replaceChildren();panel.replaceChildren();
+ const selected=theaterAnchors.find(a=>a.id===selectedTheaterId)||theaterAnchors[0];
+ selectedTheaterId=selected.id;
+ theaterAnchors.forEach(a=>{
+  const b=button(a.title,'theater-tab',()=>{selectedTheaterId=a.id;renderTheaterDiscovery()});
+  b.id='theater-tab-'+a.id;b.setAttribute('role','tab');b.setAttribute('aria-selected',String(a.id===selected.id));
+  b.setAttribute('aria-controls','theaterPanel');b.tabIndex=a.id===selected.id?0:-1;
+  tabs.append(b);
+ });
+ panel.setAttribute('aria-labelledby','theater-tab-'+selected.id);
+ const eyebrow=node('div','theater-eyebrow','NOW IN THEATERS · '+selected.category);
+ const heading=node('h3','',selected.title);
+ const tagline=node('p','theater-tagline',selected.tagline);
+ const note=node('p','theater-context',selected.matching_note);
+ panel.append(eyebrow,heading,tagline,note,node('div','theater-watch-heading','Discover a similar vibe, free to explore'));
+ const matches=node('div','theater-matches');
+ const found=(selected.picks||[]).map(p=>({p,m:films.find(m=>m.title===p.title)})).filter(x=>x.m);
+ if(!found.length)matches.append(node('p','theater-empty','No matching films in the current library yet. We will not suggest an unrelated title just to fill this space.'));
+ for(const {p,m} of found){const wrap=node('div','theater-match');wrap.append(card(m,p.reason));matches.append(wrap)}
+ panel.append(matches,node('p','theater-disclaimer','Independent editorial comparisons; not affiliated with theatrical studios. Only the suggested library movies have publisher-linked players. Full-length streaming, US availability, and embedding permissions have not yet been independently verified.'));
+}
+
 function render(){
  savedCount();renderChips();
+ renderTheaterDiscovery();
  const w=taste(),hasTaste=Object.values(w).some(n=>n>0);
  $('personalTitle').textContent=hasTaste?'Picked for your taste':'Start with these';
  $('personalDesc').textContent=hasTaste?'Personalized using your saved films, likes and plays':'A balanced mix of genres and archive discoveries. Like a film to tune your recommendations.';
@@ -315,9 +370,9 @@ $('addForm').addEventListener('submit',e=>{
 document.querySelectorAll('.mood-tile').forEach(b=>b.addEventListener('click',()=>scrollToMovies(b.dataset.experience)));
 async function init(){
  try{
-  const responses=await Promise.all(['./catalog.json','./new-features.json','./cinema-experiences.json'].map(p=>fetch(p,{cache:'no-cache'})));
+  const responses=await Promise.all(['./catalog.json','./new-features.json','./cinema-experiences.json','./theater-inspirations.json'].map(p=>fetch(p,{cache:'no-cache'})));
   if(responses.some(r=>!r.ok))throw Error('Movie catalog or discovery data not published');
-  const [archive,additions,editorial]=await Promise.all(responses.map(r=>r.json()));
+  const [archive,additions,editorial,theatrical]=await Promise.all(responses.map(r=>r.json()));
   if(!Array.isArray(archive.movies)||archive.movies.length<30||!Array.isArray(additions.movies)||!editorial.movies)throw Error('Movie discovery data is incomplete');
   const existing=new Set(),incoming=[];
   for(const m of [...archive.movies,...additions.movies]){
@@ -328,6 +383,7 @@ async function init(){
   }
   if(incoming.length<35)throw Error('Too few source-linked film IDs');
   films=incoming;
+  theaterAnchors=Array.isArray(theatrical.anchors)?theatrical.anchors.filter(a=>a&&typeof a.id==='string'&&typeof a.title==='string'&&Array.isArray(a.picks)&&a.picks.every(p=>typeof p.title==='string'&&typeof p.reason==='string')):[];
   const seen=new Set(films.map(m=>m.id));
   for(const m of profile.custom){
    if(m&&VALID_ID.test(m.id)&&typeof m.title==='string'&&!seen.has(m.id)){

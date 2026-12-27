@@ -18,11 +18,11 @@ async function run(){
   assert.equal(await page.locator('#libraryGrid .movie-card').count(),40,'40 licensed publisher-upload film links should populate');
   // Theatrical release is a discovery anchor, not a playable film or part of library counts.
   assert.equal(await page.locator('#theaterTabs [role="tab"]').count(),2);
-  assert((await page.locator('#theaterPanel h3').innerText()).includes('Dune: Part Three'));
+  assert((await page.locator('#theaterPanel > h3').innerText()).includes('Dune: Part Three'));
   assert.equal(await page.locator('#theaterPanel .movie-card').count(),2);
   assert((await page.locator('#theaterPanel').innerText()).includes('similar') || (await page.locator('#theaterPanel').innerText()).includes('sci-fi'));
   await page.locator('#theaterTabs [role="tab"]').nth(1).click();
-  assert.equal(await page.locator('#theaterPanel h3').innerText(),'Avengers: Doomsday');
+  assert.equal(await page.locator('#theaterPanel > h3').innerText(),'Avengers: Doomsday');
   assert.equal(await page.locator('#theaterPanel .movie-card').count(),1,'Only honest superhero matches should appear');
   await page.locator('#theaterPanel button.cover').click();
   assert(await page.locator('#playerDialog').evaluate(el=>el.open),'Theater-inspired pick should open the in-page player');

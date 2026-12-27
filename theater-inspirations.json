@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-26",
+  "description": "Independent editorial discovery anchors. Theatrical films are NOT hosted here. Suggested films are only selected from the existing publisher-linked catalog; US playback/embedding remain unverified.",
+  "anchors": [
+    {
+      "id": "dune-part-three",
+      "title": "Dune: Part Three",
+      "year": 2026,
+      "release_date_us": "2026-12-18",
+      "category": "Epic science fiction",
+      "tagline": "Love vast worlds, strange futures and big ideas?",
+      "accent": "#ca9765",
+      "matching_note": "These picks share imaginative worlds or ambitious sci-fi ideas, not Dune's budget or scale.",
+      "picks": [
+        {
+          "title": "Solaris",
+          "reason": "For the cerebral space mystery and serious, mind-expanding science fiction."
+        },
+        {
+          "title": "Kin-dza-dza!",
+          "reason": "For an imaginative alien world with unusual rules and biting humor."
+        }
+      ]
+    },
+    {
+      "id": "avengers-doomsday",
+      "title": "Avengers: Doomsday",
+      "year": 2026,
+      "release_date_us": "2026-12-18",
+      "category": "Superheroes & high-stakes action",
+      "tagline": "In the mood for extraordinary powers and big stakes?",
+      "accent": "#7a80ce",
+      "matching_note": "Our current library has very few genuinely comparable superhero films. This is a smaller-scale alternative, not Marvel-level spectacle.",
+      "picks": [
+        {
+          "title": "American Hero",
+          "reason": "For a flawed, unconventional superpowered lead and a more grounded superhero story."
+        }
+      ]
+    }
+  ]
+}

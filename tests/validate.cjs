@@ -47,6 +47,16 @@ for(const m of additions){
  const matched=check.results.find(x=>x.id===m.id);
  assert(matched&&matched.status==='publisher_matches','New addition must have independently checked source channel: '+m.title);
 }
+const theatrical=read('theater-inspirations.json');
+assert.equal(theatrical.schema_version,1);
+assert(theatrical.anchors.length>=2,'At least two theatrical references expected');
+assert(html.includes('id="in-theaters"')&&html.includes('id="theaterPanel"')&&html.includes('id="theaterTabs"'),'Theatrical discovery UI must exist');
+assert(html.includes('renderTheaterDiscovery()'),'Theater matching UI must render');
+for(const a of theatrical.anchors){
+ assert(a.id&&a.title&&a.release_date_us&&a.tagline&&a.matching_note,'Incomplete theatrical anchor');
+ assert(a.picks.length>0,'No matches for '+a.title);
+ for(const p of a.picks){assert(p.reason.length>=35,'Explain actual similarity, not vague genre overlap');assert(movies.some(m=>m.title===p.title),'No source-linked catalog film for '+p.title)}
+}
 const research=read('rt-free-movies.json');
 assert.equal(research.movies.length,100,'Preserve earlier research file');
 console.log('PASS: syntax, source identity, 40 titles, 3-axis editorial classification, audience genres and independent publisher metadata.');
